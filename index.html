@@ -164,6 +164,16 @@ let stand = {quiz:{}, fach:{}, matrix:{}, trainer:{}};
 function laden(){try{const s=JSON.parse(localStorage.getItem(SPEICHER));if(s)stand=Object.assign(stand,s);}catch(e){}}
 function sichern(){try{localStorage.setItem(SPEICHER,JSON.stringify(stand));}catch(e){}}
 laden();
+/* Lehrermodus: ?lehrer=1 schaltet alles frei (bleibt gespeichert), ?lehrer=0 beendet ihn */
+(function(){const p=new URLSearchParams(location.search).get("lehrer");
+ if(p==="1"){stand.lehrer=true;sichern();} else if(p==="0"){delete stand.lehrer;sichern();}})();
+function frei(id){
+ if(stand.lehrer) return true;
+ const i=STATIONEN.findIndex(s=>s.id===id);
+ if(i<=0) return true;
+ return (stand.quiz[STATIONEN[i-1].id]||0)>=80;
+}
+function naechste(id){const i=STATIONEN.findIndex(s=>s.id===id);return STATIONEN[i+1];}
 
 /* =========================================================
    GRAFIKEN
@@ -453,10 +463,14 @@ const QUIZ = {
    ========================================================= */
 const SEITEN = [["start","🗺️ Schuljahr"],["ws","〰️ Wechselspannung"],["oszi","📺 Oszi-Trainer"],["zeiger","🔄 Zeiger-Labor"],["info","ℹ️ So lernst du"]];
 function nav(aktiv){
- $("#nav").innerHTML = SEITEN.map(([id,t])=>`<button class="${id===aktiv?'aktiv':''}" onclick="zeige('${id}')">${t}</button>`).join("");
+ const sperre={oszi:"s3",zeiger:"s4"};
+ $("#nav").innerHTML = SEITEN.map(([id,t])=>{const zu=sperre[id]&&!frei(sperre[id]);
+  return `<button class="${id===aktiv?'aktiv':''}" ${zu?`disabled title="Wird mit Station ${STATIONEN.findIndex(s=>s.id===sperre[id])+1} freigeschaltet" style="opacity:.5;cursor:default"`:''} onclick="zeige('${id}')">${zu?'🔒 ':''}${t}</button>`;}).join("")
+  + (stand.lehrer?`<span style="margin-left:auto;align-self:center;font-size:12px;background:var(--gelb-hell);border:1px solid var(--gelb);border-radius:12px;padding:4px 10px">👩‍🏫 Lehrermodus: alles frei · <a href="?lehrer=0">beenden</a></span>`:"");
 }
 function zeige(id,arg){
  stopZeiger();
+ if((STATIONEN.some(s=>s.id===id)&&!frei(id))||(id==="oszi"&&!frei("s3"))||(id==="zeiger"&&!frei("s4"))){ id="ws"; }
  const navId = STATIONEN.some(s=>s.id===id)?"ws":id;
  nav(navId); window.scrollTo(0,0);
  if(id==="start") seiteStart();
@@ -504,10 +518,11 @@ function seiteThema(){
   <h2 style="margin-top:12px">〰️ Thema 1: Wechselspannung</h2>
   <div class="merke"><b>Leitsituation:</b> Du bist Auszubildende/r bei der <i>Elektronik Fichtelgebirge GmbH</i> (fiktiv). Im Servicelabor kommen täglich Geräte an: Netzteile, Signalgeneratoren, Verstärker. Bevor du sie prüfen kannst, musst du Wechselspannungen beschreiben, am Oszilloskop ablesen und im Zeigerdiagramm darstellen können. Dein Meister Herr Wagner gibt dich für Messungen erst frei, wenn du den Abschlusstest bestanden hast.</div>
   <h3>Dein Lernpfad</h3>
-  <p class="klein">Empfohlene Reihenfolge von oben nach unten. Starke Lernende dürfen springen – der Abschlusstest zeigt, ob alles sitzt.</p>
+  <p class="klein">Arbeite die Stationen von oben nach unten durch. Die nächste Station wird frei, sobald du das Quiz der aktuellen Station mit mindestens 80 % bestanden hast. Du kannst jedes Quiz beliebig oft wiederholen.</p>
   <div class="pfad">${STATIONEN.map((s,i)=>{
    const q=stand.quiz[s.id];
    const kp=KARTEN[s.id]?kartenFortschritt(s.id):null;
+   if(!frei(s.id)) return `<div class="station zu"><div class="icon">🔒</div><div style="flex:1"><div class="nr">${s.id==="test"?"Abschluss":"Station "+(i+1)}</div><h3 style="margin:2px 0">${s.titel}</h3><p>Wird frei, wenn du das Quiz „${STATIONEN[i-1].titel}“ mit mindestens 80 % bestanden hast.</p></div></div>`;
    return `<div class="station" onclick="zeige('${s.id}')"><div class="icon">${s.icon}</div><div style="flex:1">
     <div class="nr">${s.id==="test"?"Abschluss":"Station "+(i+1)}</div><h3 style="margin:2px 0">${s.titel}</h3><p>${s.text}</p>
     ${kp!==null?`<div class="status">Karteikarten ${kp} % sicher · Quiz ${q===undefined?'offen':q+' %'}</div>`:`<div class="status">${q===undefined?'noch nicht gemacht':'bestes Ergebnis: '+q+' %'}</div>`}</div>
@@ -604,7 +619,8 @@ function zlZeichne(){
  g+=`<text x="${x0+6}" y="${cy-R-6}" font-size="13">u</text><text x="${x0+W+8}" y="${cy+18}" font-size="13">${ZL.achse==="grad"?"α":"t"}</text>`;
  const T=1000/ZL.f;
  for(let k=30;k<=360;k+=30){const x=X(k);g+=`<line x1="${x}" y1="${cy-3}" x2="${x}" y2="${cy+3}" stroke="#555"/>`;
-  if(k%90===0||ZL.achse==="grad") g+=`<text x="${x}" y="${cy+R+28}" font-size="10" text-anchor="middle" fill="#555">${ZL.achse==="grad"?k+"°":de(k/360*T,2)}</text>`;
+  g+=`<text x="${x}" y="${cy+15}" font-size="10" text-anchor="middle" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">${k}°</text>`;
+  if(ZL.achse==="zeit"&&k%90===0) g+=`<text x="${x}" y="${cy+R+28}" font-size="10" text-anchor="middle" fill="#555">${de(k/360*T,2)} ms</text>`;
   g+=`<line x1="${x}" y1="${cy-R}" x2="${x}" y2="${cy+R}" stroke="#eee"/>`;}
  if(ZL.achse==="zeit") g+=`<text x="${x0+W}" y="${cy+R+42}" font-size="10" text-anchor="end" fill="#555">t in ms (T = ${de(T,2)} ms)</text>`;
  g+=`<line x1="${x0-4}" y1="${cy-R}" x2="${x0+W}" y2="${cy-R}" stroke="#f3d0d0" stroke-dasharray="3 3"/><text x="${x0-8}" y="${cy-R+4}" font-size="11" text-anchor="end" fill="#C62828">û₁</text>`;
@@ -862,14 +878,19 @@ function quizPruefen(){
 }
 function quizEnde(){
  const pz=Math.round(Q.punkte/Q.fragen.length*100);
- if(Q.speicherId){stand.quiz[Q.speicherId]=Math.max(pz,stand.quiz[Q.speicherId]||0);sichern();}
+ if(Q.speicherId){stand.quiz[Q.speicherId]=Math.max(pz,stand.quiz[Q.speicherId]||0);sichern();} nav("ws");
  const falsch=Q.log.filter(x=>!x.ok);
  document.getElementById(Q.ziel).innerHTML=`
   <div class="ergebnis">${pz} % – ${pz>=80?'bestanden ✓':'noch nicht bestanden'}</div>
   <p>${Q.punkte} von ${Q.fragen.length} Fragen richtig.</p>
   ${koordTabelle()}
   ${falsch.length?`<div class="merke"><b>Das wiederholst du noch einmal:</b><ul>${falsch.map(x=>`<li>${x.f}</li>`).join("")}</ul></div>`:''}
-  <button class="btn" onclick="quizStart(Q.name,Q.fragen,Q.ziel,Q.speicherId)">Quiz wiederholen</button>
+  ${(()=>{const n=naechste(Q.speicherId);
+    if(pz>=80&&n) return `<div class="feedback ok">🔓 <b>Freigeschaltet:</b> ${n.titel}</div><p><button class="btn gruen" onclick="zeige('${n.id}')">Weiter zu: ${n.titel} →</button></p>`;
+    if(pz>=80&&Q.speicherId==="test") return `<div class="feedback ok">🎉 <b>Thema Wechselspannung abgeschlossen!</b> Zeig dein Ergebnis deiner Lehrkraft.</div>`;
+    if(pz<80&&n) return `<div class="hinweis">Für die nächste Station brauchst du mindestens 80 %. Wiederhole die Karteikarten zu den falschen Fragen und versuch es noch einmal.</div>`;
+    return "";})()}
+  <button class="btn ${pz>=80?'zweit':''}" onclick="quizStart(Q.name,Q.fragen,Q.ziel,Q.speicherId)">Quiz wiederholen</button>
   <button class="btn zweit" onclick="zeige('ws')">Zum Lernpfad</button>`;
 }
 function koordTabelle(){
@@ -895,6 +916,7 @@ function seiteTest(){
 function seiteInfo(){
  $("#app").innerHTML=`<div class="karte"><h2>So lernst du mit Lernfit SG</h2>
   <ol>
+   <li><b>Lernpfad:</b> Die Stationen werden nacheinander frei. Bestehe das Quiz einer Station mit mindestens 80 %, dann öffnet sich die nächste. Oszi-Trainer und Zeiger-Labor kommen mit Station 3 und 4 dazu.</li>
    <li><b>Erklärung:</b> Lies die Station mit dem Musterbeispiel. Rechne das Beispiel selbst nach.</li>
    <li><b>Karteikarten:</b> Frage lesen, Antwort laut sagen, Karte umdrehen. „Gewusst“ schiebt die Karte ein Fach weiter, „Nochmal“ legt sie zurück in Fach 1.</li>
    <li><b>Quiz:</b> Auswahl-, Rechen- und Zuordnungsaufgaben in zufälliger Reihenfolge. Am Ende siehst du, ob du beim Nennen (IA1), Erklären (IA2), Berechnen (IA3) oder Auswerten (IB2) noch Lücken hast.</li>
@@ -903,7 +925,7 @@ function seiteInfo(){
    <li><b>Punktmatrix:</b> Schätze dich auf der Themenseite selbst ein und vergleiche mit deinen Quizergebnissen.</li>
   </ol>
   <div class="hinweis">Dein Fortschritt wird nur auf diesem Gerät im Browser gespeichert. Es werden keine Namen oder persönlichen Daten erfasst.</div>
-  <p><button class="btn zweit" onclick="if(confirm('Wirklich alles zurücksetzen?')){stand={quiz:{},fach:{},matrix:{},trainer:{}};sichern();zeige('start')}">Fortschritt zurücksetzen</button></p>
+  <p><button class="btn zweit" onclick="if(confirm('Wirklich alles zurücksetzen?')){stand={quiz:{},fach:{},matrix:{},trainer:{},lehrer:stand.lehrer};sichern();zeige('start')}">Fortschritt zurücksetzen</button></p>
  </div>`;
 }
 
