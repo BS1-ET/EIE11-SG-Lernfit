@@ -131,7 +131,10 @@ const STATIONEN = [
  {id:"s2", icon:"📏", titel:"Kenngrößen der Wechselspannung", text:"T, f, û, U<sub>SS</sub>, Effektivwert, Crestfaktor", trainer:"kenn"},
  {id:"s3", icon:"📺", titel:"Oszilloskop ablesen", text:"Mit V/Div und s/Div Spannung und Zeit bestimmen", oszi:true},
  {id:"s4", icon:"🔄", titel:"Zeigerdiagramm", text:"Wie aus dem drehenden Zeiger die Sinuskurve entsteht", zeiger:true},
- {id:"s5", icon:"🧮", titel:"Augenblickswert und Kreisfrequenz", text:"u = û · sin α, ω = 2π · f, Bogenmaß", trainer:"augen"},
+ {id:"s5", icon:"📍", titel:"Augenblickswert", text:"u = û · sin α – vom Zeitpunkt t zum Winkel α", trainer:"augen", init:"augenExplorer"},
+ {id:"s6", icon:"📐", titel:"Gradmaß und Bogenmaß", text:"Winkel in ° und in rad, warum 360° = 2π", trainer:"bogen", init:"bogenExplorer"},
+ {id:"s7", icon:"🌀", titel:"Kreisfrequenz", text:"ω = 2π · f – wie schnell sich der Zeiger dreht", trainer:"omega", init:"omegaExplorer"},
+ {id:"s8", icon:"📡", titel:"Wellenlänge", text:"λ = c / f – vom Netz bis zur Sat-Antenne", trainer:"welle", init:"wellenExplorer"},
  {id:"test", icon:"🏁", titel:"Abschlusstest Wechselspannung", text:"12 gemischte Fragen – bestanden ab 80 %"}
 ];
 
@@ -139,7 +142,7 @@ const STATIONEN = [
 const ZIELE = [
  ["IA1","nennen die Spannungsarten und die Kenngrößen einer Wechselspannung mit Formelzeichen und Einheit."],
  ["IA2","erklären, wie aus dem drehenden Zeiger das Liniendiagramm entsteht und was Vor- und Nacheilen bedeutet."],
- ["IA3","berechnen Frequenz, Periodendauer, Effektivwert, Augenblickswerte und Phasenverschiebungswinkel."],
+ ["IA3","berechnen Frequenz, Periodendauer, Effektivwert, Augenblickswerte, Phasenverschiebungswinkel, Bogenmaß, Kreisfrequenz und Wellenlänge."],
  ["IB2","werten Oszilloskopbilder mit V/Div und s/Div sicher aus."],
  ["IC2","beachten beim Messen mit dem Oszilloskop die Sicherheitsregeln (Netzspannung, Tastkopfmasse)."],
  ["IIB2","schätzen ihren Lernstand mit Karteikasten, Quiz und Punktmatrix selbst ein und wählen passende Übungen."]
@@ -168,6 +171,7 @@ laden();
 (function(){const p=new URLSearchParams(location.search).get("lehrer");
  if(p==="1"){stand.lehrer=true;sichern();} else if(p==="0"){delete stand.lehrer;sichern();}})();
 function frei(id){
+ return true; /* alle Stationen frei: Schueler waehlen nach ihren Schwaechen */
  if(stand.lehrer) return true;
  const i=STATIONEN.findIndex(s=>s.id===id);
  if(i<=0) return true;
@@ -297,7 +301,6 @@ s2:()=>`
  <div class="merke"><b>Musterbeispiel:</b> Sinus mit û = 17 V und T = 2,5 ms<br>
  U<sub>SS</sub> = 2 · 17 V = <b>34 V</b> · U = 17 V / 1,414 = <b>12,02 V</b> · f = 1 / 0,0025 s = <b>400 Hz</b></div>
  <div class="hinweis"><b>Netzspannung:</b> U = 230 V, f = 50 Hz → û = 230 V · √2 = 325,3 V, U<sub>SS</sub> = 650,5 V, T = 20 ms.</div>
- <p class="klein"><b>Erweiterung – Wellenlänge:</b> λ = c / f mit c = 300 000 km/s = 3 · 10<sup>8</sup> m/s. Beispiel: UKW-Sender 100 MHz → λ = 3 m.</p>
  <p class="klein">Nachschlagen: Tabellenbuch Elektrotechnik, Auflage ____, Seite ____ (Wechselgrößen) · Fachkunde, Kapitel „Wechselstromtechnik“.</p>`,
 s3:()=>`
  <p>Das Oszilloskop zeigt den <b>zeitlichen Verlauf</b> einer Spannung. Spitzenwert, Spitze-Spitze-Wert und Periodendauer kannst du direkt ablesen – das Multimeter kann das nicht.</p>
@@ -336,20 +339,60 @@ s4:()=>`
  <p><span class="formel">φ = Δt / T · 360°</span> &nbsp; Δt = zeitlicher Abstand gleicher Punkte (z. B. Nulldurchgänge) beider Kurven</p>
  <div class="merke"><b>Merke:</b> Beim drehenden Zeiger ist die Länge der Spitzenwert û. In ruhenden Zeigerdiagrammen (später bei R, L und C) zeichnet man oft den Effektivwert. Schreibe immer dazu, was der Zeiger darstellt. Der Bezugszeiger liegt waagrecht nach rechts.</div>`,
 s5:()=>`
- <p>Den Augenblickswert u kannst du zu jedem Winkel α oder zu jedem Zeitpunkt t berechnen.</p>
- <p><span class="formel">u = û · sin α</span> &nbsp; <span class="formel">i = î · sin α</span></p>
- <h3>Vom Zeitpunkt t zum Winkel α</h3>
- <p>Eine Periode T entspricht einer Umdrehung von 360°: <span class="formel">α = t / T · 360°</span></p>
- <h3>Kreisfrequenz und Bogenmaß</h3>
- <p>Statt in Grad gibt man den Drehwinkel auch im <b>Bogenmaß</b> (rad) an: Das ist die Länge des Kreisbogens im Kreis mit dem Radius 1. Eine volle Umdrehung = 2π rad.</p>
- <p><span class="formel">α<sub>rad</sub> = α° · π / 180°</span> &nbsp; <span class="formel">α° = α<sub>rad</sub> · 180° / π</span></p>
- <p>Die <b>Kreisfrequenz</b> ω gibt an, welchen Winkel der Zeiger pro Sekunde überstreicht: <span class="formel">ω = 2 · π · f</span> in 1/s &nbsp; → &nbsp; <span class="formel">u = û · sin(ω · t)</span></p>
- <div class="achtung"><b>Taschenrechner:</b> Rechnest du mit ω · t, kommt der Winkel im Bogenmaß heraus – stelle auf <b>RAD</b>. Rechnest du mit α in Grad, stelle auf <b>DEG</b>.</div>
+ <p>Der <b>Augenblickswert</b> (Momentanwert) u ist der Wert, den die Spannung genau in <b>einem</b> Moment hat – so, als würdest du die Kurve fotografieren. Er ändert sich ständig.</p>
+ <div class="hinweis"><b>Probier es aus:</b> Schiebe den Zeitpunkt t. Achte auf die gelbe Fläche: Der Anteil der Periode, der schon vorbei ist, ist genau der Anteil von 360°, den der Zeiger gedreht hat.</div>
+ <div id="viz"></div>
+ <h3>Rechnen in drei Schritten</h3>
+ <ol class="schritt">
+  <li><b>Periodendauer:</b> T = 1 / f</li>
+  <li><b>Winkel:</b> Welcher Anteil der Periode ist vorbei? α = t / T · 360°</li>
+  <li><b>Augenblickswert:</b> u = û · sin α (Taschenrechner auf <b>DEG</b>)</li>
+ </ol>
+ <table style="max-width:640px"><tr><th>t</th><td>0</td><td>T/8</td><td>T/4</td><td>T/2</td><td>3T/4</td><td>T</td></tr>
+ <tr><th>α</th><td>0°</td><td>45°</td><td>90°</td><td>180°</td><td>270°</td><td>360°</td></tr>
+ <tr><th>u</th><td>0</td><td>0,707 · û</td><td>û</td><td>0</td><td>−û</td><td>0</td></tr></table>
  <div class="merke"><b>Musterbeispiel:</b> Netzspannung 230 V / 50 Hz – Augenblickswert nach t = 2 ms?<br>
- û = 230 V · √2 = 325,27 V · T = 20 ms · α = 2 ms / 20 ms · 360° = 36°<br>
- u = 325,27 V · sin 36° = 325,27 V · 0,5878 = <b>191,19 V</b><br>
- Kontrolle mit ω: ω = 2π · 50 Hz = 314,16 1/s · u = 325,27 V · sin(314,16 1/s · 0,002 s) = 325,27 V · sin(0,6283 rad) = 191,19 V ✓</div>
+ ① û = 230 V · √2 = 325,27 V · T = 1 / 50 Hz = 20 ms<br>
+ ② α = 2 ms / 20 ms · 360° = 0,1 · 360° = 36°<br>
+ ③ u = 325,27 V · sin 36° = 325,27 V · 0,5878 = <b>191,19 V</b></div>
+ <div class="achtung"><b>Typischer Fehler:</b> Zwischen 180° und 360° ist sin α negativ – dann ist auch u negativ. Das Minus gehört zum Ergebnis!</div>
  <p class="klein"><b>Erweiterung:</b> Wann erreicht die Spannung zum ersten Mal einen bestimmten Wert? α = arcsin(u / û), dann t = α / 360° · T.</p>`,
+s6:()=>`
+ <p>Einen Winkel kannst du auf zwei Arten angeben: im <b>Gradmaß</b> (°) – eine Umdrehung hat 360° – oder im <b>Bogenmaß</b> (rad).</p>
+ <p><b>Bogenmaß</b> heißt: Wie viele <b>Radien</b> lang ist der Kreisbogen? Stell dir vor, du legst ein Seil von der Länge des Radius auf den Kreis. Bei einem Kreis mit r = 1 ist das Bogenmaß einfach die Länge des grünen Bogens.</p>
+ <div class="hinweis"><b>Probier es aus:</b> Schiebe den Winkel. Rechts siehst du den Bogen „abgewickelt“ als gerade Strecke. Eine ganze Umdrehung ist 2π ≈ 6,28 Radien lang – das ist der Kreisumfang U = 2 · π · r.</div>
+ <div id="viz"></div>
+ <h3>Umrechnen</h3>
+ <p><span class="formel">α<sub>rad</sub> = α° · π / 180°</span> &nbsp; <span class="formel">α° = α<sub>rad</sub> · 180° / π</span> &nbsp; Merke: <b>360° = 2π</b> und <b>180° = π</b></p>
+ <table style="max-width:680px"><tr><th>Grad</th><td>30°</td><td>45°</td><td>57,3°</td><td>90°</td><td>180°</td><td>270°</td><td>360°</td></tr>
+ <tr><th>Bogenmaß</th><td>π/6 ≈ 0,524</td><td>π/4 ≈ 0,785</td><td>1</td><td>π/2 ≈ 1,571</td><td>π ≈ 3,142</td><td>3π/2 ≈ 4,712</td><td>2π ≈ 6,283</td></tr></table>
+ <div class="merke"><b>Musterbeispiel:</b> 120° ins Bogenmaß: α = 120° · π / 180° = 2,094 rad<br>0,5 rad ins Gradmaß: α = 0,5 · 180° / π = 28,65°</div>
+ <div class="achtung"><b>Taschenrechner:</b> DEG = Gradmaß, RAD = Bogenmaß. Teste: sin 90 muss 1 ergeben (DEG). Kommt 0,894 heraus, steht der Rechner auf RAD.</div>`,
+s7:()=>`
+ <p>Die Frequenz f sagt, wie viele <b>Umdrehungen</b> der Zeiger pro Sekunde macht. Die <b>Kreisfrequenz ω</b> (Omega) sagt, welchen <b>Winkel im Bogenmaß</b> der Zeiger pro Sekunde überstreicht.</p>
+ <div class="hinweis"><b>Probier es aus:</b> Der Zeiger dreht sich hier in Zeitlupe. Drücke „1 Sekunde laufen lassen“ und zähle die Umdrehungen. Eine Umdrehung = 2π rad. Also ist der Winkel nach 1 s: ω = 2π · f.</div>
+ <div id="viz"></div>
+ <p><span class="formel">ω = 2 · π · f</span> &nbsp; Einheit 1/s (auch rad/s) &nbsp; <span class="formel">f = ω / (2 · π)</span></p>
+ <table style="max-width:560px"><tr><th>f</th><th>Umdrehungen pro Sekunde</th><th>ω</th></tr>
+ <tr><td>1 Hz</td><td>1</td><td>2π = 6,28 1/s</td></tr><tr><td>50 Hz (Netz)</td><td>50</td><td>314,16 1/s</td></tr><tr><td>1 kHz</td><td>1000</td><td>6283 1/s</td></tr></table>
+ <h3>Wozu brauche ich ω?</h3>
+ <p>Mit ω kannst du den Winkel direkt aus der Zeit berechnen: <span class="formel">α = ω · t</span> (in rad) → <span class="formel">u = û · sin(ω · t)</span>. Später brauchst du ω für die Blindwiderstände: X<sub>L</sub> = ω · L und X<sub>C</sub> = 1 / (ω · C).</p>
+ <div class="merke"><b>Musterbeispiel:</b> û = 10 V, f = 50 Hz, t = 2,5 ms<br>ω = 2 · π · 50 Hz = 314,16 1/s · ω · t = 314,16 1/s · 0,0025 s = 0,785 rad<br>u = 10 V · sin(0,785 rad) = <b>7,07 V</b> (Taschenrechner auf <b>RAD</b>!)<br>Probe mit Grad: α = 2,5 ms / 20 ms · 360° = 45° → 10 V · sin 45° = 7,07 V ✓</div>`,
+s8:()=>`
+ <p>Eine Antenne strahlt eine Wechselspannung als <b>elektromagnetische Welle</b> ab. Die Welle breitet sich mit Lichtgeschwindigkeit aus: <b>c = 300 000 km/s = 3 · 10<sup>8</sup> m/s</b>.</p>
+ <p>Die <b>Wellenlänge λ</b> (Lambda) ist die Strecke, die die Welle in <b>einer Periodendauer T</b> zurücklegt – das ist der Abstand von einem Wellenberg zum nächsten.</p>
+ <div class="hinweis"><b>Probier es aus:</b> Starte die Welle und erhöhe die Frequenz. Die Geschwindigkeit bleibt gleich – also werden die Wellen kürzer.</div>
+ <div id="viz"></div>
+ <p><span class="formel">λ = c · T = c / f</span> &nbsp; <span class="formel">f = c / λ</span> &nbsp; Doppelte Frequenz → halbe Wellenlänge</p>
+ <table style="max-width:640px"><tr><th>Anwendung</th><th>Frequenz</th><th>Wellenlänge</th></tr>
+ <tr><td>Stromnetz</td><td>50 Hz</td><td>6000 km</td></tr>
+ <tr><td>UKW-Radio</td><td>100 MHz</td><td>3 m</td></tr>
+ <tr><td>DVB-T2 (Kanal 21)</td><td>474 MHz</td><td>63 cm</td></tr>
+ <tr><td>WLAN</td><td>2,4 GHz</td><td>12,5 cm</td></tr>
+ <tr><td>Satellit (Ku-Band)</td><td>11 GHz</td><td>2,7 cm</td></tr></table>
+ <div class="merke"><b>Warum ist das für dich wichtig?</b> Antennen werden auf die Wellenlänge abgestimmt. Ein λ/2-Dipol für UKW (100 MHz) ist ungefähr 1,5 m lang. In der Praxis ist er etwas kürzer (Verkürzungsfaktor), weil sich die Welle auf dem Leiter langsamer ausbreitet.</div>
+ <div class="merke"><b>Musterbeispiel:</b> f = 433 MHz (Funkfernbedienung)<br>λ = 3 · 10<sup>8</sup> m/s / 433 · 10<sup>6</sup> 1/s = 0,693 m = <b>69,3 cm</b> · λ/4 = 17,3 cm</div>
+ <div class="achtung"><b>Typischer Fehler:</b> Vorsätze vergessen! MHz = 10<sup>6</sup> Hz, GHz = 10<sup>9</sup> Hz. Rechne immer mit Hz und m/s, dann kommt λ in m heraus.</div>`,
 };
 
 /* =========================================================
@@ -392,11 +435,33 @@ const KARTEN = {
   ["Formel für den Phasenverschiebungswinkel aus dem Liniendiagramm?","φ = Δt / T · 360°"]
  ],
  s5:[
-  ["Formel für den Augenblickswert?","u = û · sin α  bzw.  u = û · sin(ω · t)"],
-  ["Wie rechnest du t in α um?","α = t / T · 360°"],
-  ["Was ist die Kreisfrequenz?","ω = 2 · π · f, Einheit 1/s – Winkel im Bogenmaß pro Sekunde."],
-  ["Wie rechnest du Grad in Bogenmaß um?","α<sub>rad</sub> = α° · π / 180°<br>Beispiel: 90° = π/2 ≈ 1,571 rad"],
-  ["DEG oder RAD am Taschenrechner?","Mit α in Grad → DEG · mit ω · t → RAD"]
+  ["Was ist der Augenblickswert (Momentanwert)?","Der Wert der Spannung zu einem bestimmten Zeitpunkt – wie ein Foto der Kurve."],
+  ["Formel für den Augenblickswert?","u = û · sin α"],
+  ["Wie rechnest du den Zeitpunkt t in den Winkel α um?","α = t / T · 360°<br>(Anteil der Periode · 360°)"],
+  ["Wie groß ist u nach T/4, T/2 und 3T/4?","T/4 → 90° → u = û<br>T/2 → 180° → u = 0<br>3T/4 → 270° → u = −û"],
+  ["Wann ist der Augenblickswert negativ?","Zwischen 180° und 360° (zweite Halbperiode), weil sin α dort negativ ist."]
+ ],
+ s6:[
+  ["Was bedeutet Bogenmaß?","Die Länge des Kreisbogens, gemessen in Radien (Kreis mit r = 1)."],
+  ["Wie viel sind 360° und 180° im Bogenmaß?","360° = 2π ≈ 6,283 rad<br>180° = π ≈ 3,142 rad"],
+  ["Formel Grad → Bogenmaß?","α<sub>rad</sub> = α° · π / 180°"],
+  ["Formel Bogenmaß → Grad?","α° = α<sub>rad</sub> · 180° / π"],
+  ["Wie viel Grad ist 1 rad?","≈ 57,3° – der Bogen ist genau so lang wie der Radius."],
+  ["DEG oder RAD am Taschenrechner?","DEG für Winkel in Grad, RAD für Winkel im Bogenmaß (z. B. ω · t)."]
+ ],
+ s7:[
+  ["Was gibt die Kreisfrequenz ω an?","Den Winkel im Bogenmaß, den der Zeiger in einer Sekunde überstreicht."],
+  ["Formel und Einheit der Kreisfrequenz?","ω = 2 · π · f, Einheit 1/s (rad/s)"],
+  ["Kreisfrequenz der Netzspannung?","ω = 2 · π · 50 Hz = 314,16 1/s"],
+  ["Augenblickswert mit ω?","u = û · sin(ω · t) – Taschenrechner auf RAD"],
+  ["Wie berechnest du f aus ω?","f = ω / (2 · π)"]
+ ],
+ s8:[
+  ["Was ist die Wellenlänge λ?","Die Strecke, die eine Welle in einer Periodendauer zurücklegt = Abstand zweier Wellenberge."],
+  ["Formel für die Wellenlänge?","λ = c / f mit c = 3 · 10<sup>8</sup> m/s"],
+  ["Was passiert mit λ, wenn f verdoppelt wird?","λ wird halbiert (c bleibt gleich)."],
+  ["Wellenlänge bei UKW 100 MHz?","λ = 3 m → λ/2-Dipol ≈ 1,5 m"],
+  ["Wie schnell breiten sich elektromagnetische Wellen in Luft aus?","Mit Lichtgeschwindigkeit c ≈ 300 000 km/s = 3 · 10<sup>8</sup> m/s"]
  ]
 };
 
@@ -422,8 +487,7 @@ const QUIZ = {
   {typ:"mc",k:"IA1",f:"Wie groß ist der Crestfaktor einer symmetrischen Rechteckspannung?",o:["1","1,414","1,732"],r:0,e:"Beim Rechteck ist die Spannung immer ±û → U = û, k = 1."},
   {typ:"mc",k:"IA2",f:"Du misst an der Steckdose mit dem Multimeter 230 V. Welcher Wert ist das?",o:["Spitzenwert","Spitze-Spitze-Wert","Effektivwert"],r:2,e:"Multimeter zeigen den Effektivwert. Der Spitzenwert ist 325 V."},
   {typ:"zahl",k:"IA3",f:"Berechne den Spitze-Spitze-Wert der Netzspannung (230 V, Sinus).",l:650.5,tol:0.5,einheit:"V",e:"û = 230 V · 1,414 = 325,3 V · U<sub>SS</sub> = 2 · 325,3 V = 650,5 V"},
-  {typ:"zuord",k:"IA1",f:"Ordne die Formelzeichen zu.",p:[["T","Periodendauer"],["f","Frequenz"],["û","Spitzenwert"],["U","Effektivwert"],["u","Augenblickswert"]],e:"Kleinbuchstabe = Augenblickswert, Dach = Spitzenwert, Großbuchstabe = Effektivwert."},
-  {typ:"zahl",k:"IA3",f:"<b>Erweiterung:</b> Ein Funksender arbeitet mit 433 MHz. Berechne die Wellenlänge in cm (c = 3 · 10<sup>8</sup> m/s).",l:69.28,tol:1,einheit:"cm",e:"λ = c / f = 3 · 10<sup>8</sup> m/s / 433 · 10<sup>6</sup> Hz = 0,693 m = 69,3 cm"}
+  {typ:"zuord",k:"IA1",f:"Ordne die Formelzeichen zu.",p:[["T","Periodendauer"],["f","Frequenz"],["û","Spitzenwert"],["U","Effektivwert"],["u","Augenblickswert"]],e:"Kleinbuchstabe = Augenblickswert, Dach = Spitzenwert, Großbuchstabe = Effektivwert."}
  ],
  s3:[
   {typ:"zahl",k:"IB2",f:"Bestimme den Spitzenwert û.",bild:()=>osziSVG({vd:5,td:0.002,ch:[{form:"sin",A:3,T:5}]}),l:15,tol:1,einheit:"V",e:"3 Div · 5 V/Div = 15 V"},
@@ -448,13 +512,42 @@ const QUIZ = {
   {typ:"mc",k:"IA1",f:"Bei welchem Winkel erreicht u = û · sin α den negativen Spitzenwert?",o:["180°","270°","360°"],r:1,e:"sin 270° = −1 → u = −û."}
  ],
  s5:[
-  {typ:"zahl",k:"IA3",f:"Berechne die Kreisfrequenz ω für f = 60 Hz.",l:376.99,tol:0.5,einheit:"1/s",e:"ω = 2 · π · 60 Hz = 376,99 1/s"},
-  {typ:"zahl",k:"IA3",f:"û = 325 V, f = 50 Hz. Berechne den Augenblickswert nach t = 3 ms.",l:262.93,tol:1,einheit:"V",e:"α = 3 ms / 20 ms · 360° = 54° · u = 325 V · sin 54° = 325 V · 0,809 = 262,9 V"},
+  {typ:"mc",k:"IA1",f:"Was versteht man unter dem Augenblickswert?",o:["den größten Wert der Spannung","den Wert der Spannung zu einem bestimmten Zeitpunkt","den Wert mit gleicher Wärmewirkung"],r:1,e:"Augenblickswert = Momentanwert = Wert in einem Moment."},
+  {typ:"zahl",k:"IA3",f:"û = 20 V. Berechne den Augenblickswert bei α = 45°.",l:14.142,tol:1,einheit:"V",e:"u = 20 V · sin 45° = 20 V · 0,7071 = 14,14 V"},
+  {typ:"zahl",k:"IA3",f:"f = 1 kHz. Welchen Winkel α in Grad hat der Zeiger nach t = 0,125 ms?",l:45,tol:0.5,einheit:"°",e:"T = 1 / 1000 Hz = 1 ms · α = 0,125 ms / 1 ms · 360° = 45°"},
+  {typ:"zahl",k:"IA3",f:"û = 325 V, f = 50 Hz. Berechne den Augenblickswert nach t = 3 ms.",l:262.93,tol:1,einheit:"V",e:"T = 20 ms · α = 3 ms / 20 ms · 360° = 54° · u = 325 V · sin 54° = 262,9 V"},
   {typ:"zahl",k:"IA3",f:"û = 12 V. Berechne den Augenblickswert bei α = 210°.",l:-6,tol:1,einheit:"V",e:"u = 12 V · sin 210° = 12 V · (−0,5) = −6 V – das Minus gehört dazu!"},
+  {typ:"zahl",k:"IA3",f:"û = 10 V, f = 500 Hz. Berechne den Augenblickswert nach t = 1,5 ms.",l:-10,tol:1,einheit:"V",e:"T = 2 ms · α = 1,5 ms / 2 ms · 360° = 270° · u = 10 V · sin 270° = −10 V"},
+  {typ:"mc",k:"IA2",f:"Wie groß ist der Augenblickswert nach einer Viertelperiode (t = T/4)?",o:["0 V","û","−û"],r:1,e:"T/4 entspricht 90°, sin 90° = 1 → u = û."},
+  {typ:"mc",k:"IA2",f:"Zwischen welchen Winkeln ist der Augenblickswert negativ?",o:["0° bis 180°","90° bis 270°","180° bis 360°"],r:2,e:"In der zweiten Halbperiode ist sin α negativ."}
+ ],
+ s6:[
+  {typ:"mc",k:"IA1",f:"Was gibt das Bogenmaß eines Winkels an?",o:["die Länge des Kreisbogens im Kreis mit r = 1","den Umfang des Kreises","den Winkel in Grad geteilt durch 100"],r:0,e:"Bogenmaß = Bogenlänge in Radien."},
   {typ:"zahl",k:"IA3",f:"Rechne 60° ins Bogenmaß um.",l:1.0472,tol:1,einheit:"rad",e:"α = 60° · π / 180° = π/3 = 1,047 rad"},
-  {typ:"mc",k:"IA2",f:"Du rechnest u = û · sin(ω · t). Auf welche Winkeleinheit stellst du den Taschenrechner?",o:["DEG","RAD","GRAD"],r:1,e:"ω · t ergibt einen Winkel im Bogenmaß → RAD."},
-  {typ:"zahl",k:"IA3",f:"f = 200 Hz. Welchen Winkel α in Grad hat der Zeiger nach t = 1,25 ms?",l:90,tol:0.5,einheit:"°",e:"T = 5 ms · α = 1,25 ms / 5 ms · 360° = 90°"},
-  {typ:"mc",k:"IA2",f:"Wie oft erreicht eine 50-Hz-Spannung in einer Sekunde den positiven Spitzenwert?",o:["25-mal","50-mal","100-mal"],r:1,e:"Einmal pro Periode → 50-mal pro Sekunde (positiver und negativer Spitzenwert zusammen 100-mal)."}
+  {typ:"zahl",k:"IA3",f:"Rechne 135° ins Bogenmaß um.",l:2.3562,tol:1,einheit:"rad",e:"α = 135° · π / 180° = 3π/4 = 2,356 rad"},
+  {typ:"zahl",k:"IA3",f:"Rechne 1,5708 rad ins Gradmaß um.",l:90,tol:0.5,einheit:"°",e:"α = 1,5708 · 180° / π = 90°"},
+  {typ:"zahl",k:"IA3",f:"Wie viel Grad entspricht 1 rad?",l:57.296,tol:0.5,einheit:"°",e:"α = 1 · 180° / π = 57,3°"},
+  {typ:"mc",k:"IA1",f:"Wie viel ist eine volle Umdrehung im Bogenmaß?",o:["π","2π","360π"],r:1,e:"Kreisumfang = 2 · π · r → bei r = 1 genau 2π."},
+  {typ:"mc",k:"IA2",f:"Du tippst sin 90 in den Taschenrechner und erhältst 0,894. Was ist los?",o:["Der Rechner steht auf RAD statt DEG.","sin 90° ist 0,894.","Der Rechner ist defekt."],r:0,e:"Im Bogenmaß gerechnet: sin(90 rad) = 0,894. Auf DEG umstellen, dann kommt 1."}
+ ],
+ s7:[
+  {typ:"mc",k:"IA2",f:"Was gibt die Kreisfrequenz ω an?",o:["die Anzahl der Umdrehungen pro Sekunde","den Winkel im Bogenmaß, den der Zeiger pro Sekunde überstreicht","die Länge des Zeigers"],r:1,e:"f = Umdrehungen pro Sekunde, ω = Winkel (rad) pro Sekunde = 2π · f."},
+  {typ:"zahl",k:"IA3",f:"Berechne die Kreisfrequenz ω der Netzspannung (50 Hz).",l:314.16,tol:0.5,einheit:"1/s",e:"ω = 2 · π · 50 Hz = 314,16 1/s"},
+  {typ:"zahl",k:"IA3",f:"Berechne die Kreisfrequenz ω für f = 60 Hz.",l:376.99,tol:0.5,einheit:"1/s",e:"ω = 2 · π · 60 Hz = 376,99 1/s"},
+  {typ:"zahl",k:"IA3",f:"Ein Signal hat ω = 6283 1/s. Berechne die Frequenz.",l:1000,tol:0.5,einheit:"Hz",e:"f = ω / (2 · π) = 6283 1/s / 6,283 = 1000 Hz"},
+  {typ:"mc",k:"IA2",f:"Ein Zeiger macht 2 Umdrehungen pro Sekunde. Wie groß ist ω?",o:["2 1/s","12,57 1/s","720 1/s"],r:1,e:"ω = 2 · π · 2 Hz = 4π = 12,57 1/s (720 wäre der Winkel in Grad pro Sekunde)."},
+  {typ:"zahl",k:"IA3",f:"û = 10 V, f = 50 Hz. Berechne u nach t = 2,5 ms mit u = û · sin(ω · t).",l:7.071,tol:1,einheit:"V",e:"ω · t = 314,16 1/s · 0,0025 s = 0,785 rad · u = 10 V · sin(0,785 rad) = 7,07 V"},
+  {typ:"mc",k:"IA2",f:"Wie oft erreicht eine 50-Hz-Spannung in einer Sekunde den positiven Spitzenwert?",o:["25-mal","50-mal","100-mal"],r:1,e:"Einmal pro Periode → 50-mal pro Sekunde."}
+ ],
+ s8:[
+  {typ:"mc",k:"IA1",f:"Was ist die Wellenlänge λ?",o:["die Höhe eines Wellenbergs","die Strecke, die die Welle in einer Periodendauer zurücklegt","die Zeit für eine Schwingung"],r:1,e:"λ = Abstand zweier Wellenberge = Weg in der Zeit T."},
+  {typ:"mc",k:"IA2",f:"Die Frequenz wird verdoppelt. Was passiert mit der Wellenlänge?",o:["Sie verdoppelt sich.","Sie halbiert sich.","Sie bleibt gleich."],r:1,e:"λ = c / f: c bleibt gleich, f doppelt → λ halb."},
+  {typ:"zahl",k:"IA3",f:"Berechne die Wellenlänge eines UKW-Senders mit 100 MHz in m.",l:3,tol:0.5,einheit:"m",e:"λ = 3 · 10<sup>8</sup> m/s / 100 · 10<sup>6</sup> Hz = 3 m"},
+  {typ:"zahl",k:"IA3",f:"Berechne die Wellenlänge von WLAN mit 2,4 GHz in cm.",l:12.5,tol:0.5,einheit:"cm",e:"λ = 3 · 10<sup>8</sup> m/s / 2,4 · 10<sup>9</sup> Hz = 0,125 m = 12,5 cm"},
+  {typ:"zahl",k:"IA3",f:"Wie lang ist ein λ/2-Dipol für 500 MHz in cm (ohne Verkürzungsfaktor)?",l:30,tol:0.5,einheit:"cm",e:"λ = 3 · 10<sup>8</sup> / 500 · 10<sup>6</sup> = 0,6 m · λ/2 = 0,3 m = 30 cm"},
+  {typ:"zahl",k:"IA3",f:"Eine Welle hat λ = 1,5 m. Berechne die Frequenz in MHz.",l:200,tol:0.5,einheit:"MHz",e:"f = c / λ = 3 · 10<sup>8</sup> m/s / 1,5 m = 200 · 10<sup>6</sup> Hz = 200 MHz"},
+  {typ:"zahl",k:"IA3",f:"Berechne die Wellenlänge der Netzfrequenz 50 Hz in km.",l:6000,tol:0.5,einheit:"km",e:"λ = 3 · 10<sup>8</sup> m/s / 50 Hz = 6 · 10<sup>6</sup> m = 6000 km"},
+  {typ:"zahl",k:"IA3",f:"Ein Funksender arbeitet mit 433 MHz. Berechne die Wellenlänge in cm.",l:69.28,tol:1,einheit:"cm",e:"λ = 3 · 10<sup>8</sup> m/s / 433 · 10<sup>6</sup> Hz = 0,693 m = 69,3 cm"}
  ]
 };
 
@@ -518,7 +611,7 @@ function seiteThema(){
   <h2 style="margin-top:12px">〰️ Thema 1: Wechselspannung</h2>
   <div class="merke"><b>Leitsituation:</b> Du bist Auszubildende/r bei der <i>Elektronik Fichtelgebirge GmbH</i> (fiktiv). Im Servicelabor kommen täglich Geräte an: Netzteile, Signalgeneratoren, Verstärker. Bevor du sie prüfen kannst, musst du Wechselspannungen beschreiben, am Oszilloskop ablesen und im Zeigerdiagramm darstellen können. Dein Meister Herr Wagner gibt dich für Messungen erst frei, wenn du den Abschlusstest bestanden hast.</div>
   <h3>Dein Lernpfad</h3>
-  <p class="klein">Arbeite die Stationen von oben nach unten durch. Die nächste Station wird frei, sobald du das Quiz der aktuellen Station mit mindestens 80 % bestanden hast. Du kannst jedes Quiz beliebig oft wiederholen.</p>
+  <p class="klein">Alle Stationen sind offen. Die Reihenfolge von oben nach unten ist empfohlen. Weißt du schon, wo deine Schwächen liegen (Punktmatrix unten, Quizergebnisse), dann starte direkt dort. Eine Station gilt ab 80 % im Quiz als geschafft ✓.</p>
   <div class="pfad">${STATIONEN.map((s,i)=>{
    const q=stand.quiz[s.id];
    const kp=KARTEN[s.id]?kartenFortschritt(s.id):null;
@@ -553,7 +646,7 @@ function seiteStation(id,tab="info"){
   <div id="inhalt"></div>
  </div>`;
  stopZeiger();
- if(tab==="info"){ $("#inhalt").innerHTML=INFO[id]()+`<p><button class="btn" onclick="stationTab('${id}','karten')">Weiter zu den Karteikarten →</button></p>`; if(s.zeiger) zeigerLabor("zl"); }
+ if(tab==="info"){ $("#inhalt").innerHTML=INFO[id]()+`<p><button class="btn" onclick="stationTab('${id}','karten')">Weiter zu den Karteikarten →</button></p>`; if(s.zeiger) zeigerLabor("zl"); if(s.init) window[s.init]("viz"); }
  else if(tab==="karten") karteikarten(id);
  else if(tab==="quiz") quizStart(id,QUIZ[id],"inhalt",id);
  else if(s.oszi) osziTrainer("inhalt");
@@ -565,7 +658,7 @@ function stationTab(id,t){window.scrollTo(0,0);seiteStation(id,t);}
    ZEIGER-LABOR (Animation)
    ========================================================= */
 let ZL=null;
-function stopZeiger(){if(ZL&&ZL.raf){cancelAnimationFrame(ZL.raf);ZL.raf=null;}}
+function stopZeiger(){if(ZL&&ZL.raf){cancelAnimationFrame(ZL.raf);ZL.raf=null;} if(OM&&OM.raf){cancelAnimationFrame(OM.raf);OM.raf=null;OM.lauf=false;} if(WE&&WE.raf){cancelAnimationFrame(WE.raf);WE.raf=null;WE.lauf=false;}}
 function zeigerLabor(ziel){
  stopZeiger();
  ZL={alpha:0,lauf:false,tempo:60,zwei:false,phi:-60,a2:70,hilf:true,u1:10,f:50,achse:"grad",punkte:[],raf:null,last:null};
@@ -680,6 +773,202 @@ function seiteZeiger(){
 }
 
 /* =========================================================
+   VERANSCHAULICHUNGEN (Testversion)
+   ========================================================= */
+const PFEIL=`<defs><marker id="ep" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0 0 L12 5 L0 10 z" fill="#1565c0"/></marker><marker id="eg" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 z" fill="#555"/></marker><marker id="ek" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><path d="M0 0 L10 4 L0 8 z" fill="#2e7d32"/></marker></defs>`;
+
+/* ---------- 1) Augenblickswert ---------- */
+let AE=null;
+function augenExplorer(ziel){
+ AE={u:325.27,f:50,p:10};
+ document.getElementById(ziel).innerHTML=`
+ <div class="regler"><b>Beispiel:</b>
+  <button class="btn zweit klein" onclick="aeSet(325.27,50)">Netzspannung 230 V / 50 Hz</button>
+  <button class="btn zweit klein" onclick="aeSet(5,1000)">Signal û = 5 V / 1 kHz</button>
+  <label>û = <input type="text" id="aeu" inputmode="decimal" value="325,27" style="width:80px" onchange="AE.u=zahl(this.value)||1;aeZeichne()"> V</label>
+  <label>f = <input type="text" id="aef" inputmode="decimal" value="50" style="width:80px" onchange="AE.f=zahl(this.value)||1;aeZeichne()"> Hz</label></div>
+ <svg id="aesvg" class="szene" viewBox="0 0 780 300" aria-label="Augenblickswert"></svg>
+ <div class="regler"><label style="flex:1"><b>Zeitpunkt t</b> <input type="range" id="aet" min="0" max="100" step="0.5" value="10" oninput="AE.p=+this.value;aeZeichne()" style="flex:1;width:auto;min-width:220px"></label>
+  ${[[0,"0"],[12.5,"T/8"],[25,"T/4"],[50,"T/2"],[75,"3T/4"],[100,"T"]].map(([p,t])=>`<button class="btn zweit klein" onclick="AE.p=${p};$('#aet').value=${p};aeZeichne()">${t}</button>`).join("")}</div>
+ <div id="aerech" class="anzeige" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>`;
+ aeZeichne();
+}
+function aeSet(u,f){AE.u=u;AE.f=f;$("#aeu").value=de(u,2);$("#aef").value=de(f,2);aeZeichne();}
+function aeZeichne(){
+ const svg=$("#aesvg"); if(!svg)return;
+ const cx=125,cy=150,R=95,x0=285,W=450,p=AE.p/100,a=p*360,T=1000/AE.f;
+ const X=q=>x0+q*W, Y=q=>cy-R*Math.sin(q*2*Math.PI);
+ let g=PFEIL;
+ // Anteil der Periode (gelb)
+ g+=`<rect x="${x0}" y="${cy-R-8}" width="${p*W}" height="${2*R+16}" fill="#fff3c4"/>`;
+ if(a>0.5){const large=a>180?1:0, ex=cx+R*Math.cos(a*RAD), ey=cy-R*Math.sin(a*RAD);
+  g+= a>=359.9?`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fff3c4"/>`:`<path d="M${cx} ${cy} L${cx+R} ${cy} A${R} ${R} 0 ${large} 0 ${ex} ${ey} Z" fill="#fff3c4"/>`;}
+ g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#bbb"/>`;
+ g+=`<line x1="${cx-R-12}" y1="${cy}" x2="${cx+R+16}" y2="${cy}" stroke="#555" marker-end="url(#eg)"/><line x1="${cx}" y1="${cy+R+12}" x2="${cx}" y2="${cy-R-14}" stroke="#555" marker-end="url(#eg)"/>`;
+ g+=`<line x1="${x0-8}" y1="${cy}" x2="${x0+W+22}" y2="${cy}" stroke="#555" marker-end="url(#eg)"/><line x1="${x0}" y1="${cy+R+12}" x2="${x0}" y2="${cy-R-14}" stroke="#555" marker-end="url(#eg)"/>`;
+ g+=`<text x="${x0+6}" y="${cy-R-4}" font-size="13">u</text><text x="${x0+W+14}" y="${cy-8}" font-size="13">t</text>`;
+ [[0,"0"],[0.25,"T/4"],[0.5,"T/2"],[0.75,"3T/4"],[1,"T"]].forEach(([q,l])=>{const x=X(q);
+  g+=`<line x1="${x}" y1="${cy-4}" x2="${x}" y2="${cy+4}" stroke="#555"/>`;
+  if(q>0){g+=`<text x="${x}" y="${cy+16}" font-size="10" text-anchor="middle" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">${q*360}°</text>`;}
+  g+=`<text x="${x}" y="${cy+R+26}" font-size="11" text-anchor="middle" fill="#555">${l}${q>0?" = "+de(q*T,3)+" ms":""}</text>`;});
+ let pf="";for(let k=0;k<=360;k+=2)pf+=(k?"L":"M")+X(k/360).toFixed(1)+" "+Y(k/360).toFixed(1);
+ g+=`<path d="${pf}" fill="none" stroke="#9ab9e0" stroke-width="2" stroke-dasharray="4 3"/>`;
+ let pd="";for(let k=0;k<=a;k+=1)pd+=(k?"L":"M")+X(k/360).toFixed(1)+" "+Y(k/360).toFixed(1);
+ g+=`<path d="${pd}" fill="none" stroke="#1565c0" stroke-width="3"/>`;
+ const px=cx+R*Math.cos(a*RAD), py=cy-R*Math.sin(a*RAD);
+ g+=`<line x1="${px}" y1="${py}" x2="${X(p)}" y2="${py}" stroke="#1565c0" stroke-dasharray="5 4"/>`;
+ g+=`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#1565c0" stroke-width="3.5" marker-end="url(#ep)"/>`;
+ g+=`<line x1="${X(p)}" y1="${cy}" x2="${X(p)}" y2="${py}" stroke="#2e7d32" stroke-width="3"/><circle cx="${X(p)}" cy="${py}" r="5.5" fill="#1565c0"/>`;
+ g+=`<text x="${X(p)+(p>0.85?-12:8)}" y="${(cy+py)/2+4}" font-size="14" font-weight="bold" fill="#2e7d32" text-anchor="${p>0.85?'end':'start'}">u</text>`;
+ g+=`<text x="${cx}" y="${cy+R+28}" font-size="12" text-anchor="middle" fill="#8a6d00">Zeiger hat ${de(a,1)}° gedreht</text>`;
+ g+=`<text x="${x0+24}" y="${cy-R-2}" font-size="12" fill="#8a6d00" font-weight="bold">${de(AE.p,1)} % der Periode vorbei</text>`;
+ svg.innerHTML=g;
+ const s=Math.sin(a*RAD),u=AE.u*s,t=p*T;
+ $("#aerech").innerHTML=`
+  <div>① Periodendauer<br><b>T = 1 / f = 1 / ${de(AE.f,2)} Hz = ${de(T,3)} ms</b></div>
+  <div style="background:#fff3c4">② Winkel = Anteil der Periode · 360°<br><b>α = ${de(t,3)} ms / ${de(T,3)} ms · 360° = ${de(a,1)}°</b></div>
+  <div>③ Sinus<br><b>sin ${de(a,1)}° = ${de(s,4)}</b></div>
+  <div style="background:var(--gruen-hell)">④ Augenblickswert<br><b>u = ${de(AE.u,2)} V · ${de(s,4)} = ${de(u,2)} V</b></div>`;
+}
+
+/* ---------- 2) Grad- und Bogenmaß ---------- */
+let BE=null;
+function bogenExplorer(ziel){
+ BE={a:90};
+ document.getElementById(ziel).innerHTML=`
+ <svg id="besvg" class="szene" viewBox="0 0 780 290" aria-label="Bogenmaß"></svg>
+ <div class="regler"><label style="flex:1"><b>Winkel α</b> <input type="range" id="bea" min="0" max="360" step="1" value="90" oninput="BE.a=+this.value;beZeichne()" style="flex:1;width:auto;min-width:220px"></label>
+  ${[[57.2958,"1 rad"],[90,"90°"],[180,"180°"],[270,"270°"],[360,"360°"]].map(([a,t])=>`<button class="btn zweit klein" onclick="BE.a=${a};$('#bea').value=${a};beZeichne()">${t}</button>`).join("")}</div>
+ <div id="berech" class="anzeige" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>`;
+ beZeichne();
+}
+function beZeichne(){
+ const svg=$("#besvg"); if(!svg)return;
+ const cx=140,cy=145,R=100,a=BE.a,ar=a*RAD,x0=300,S=70,yl=120;
+ let g=PFEIL;
+ g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#ccc" stroke-width="2"/>`;
+ g+=`<line x1="${cx-R-14}" y1="${cy}" x2="${cx+R+18}" y2="${cy}" stroke="#555" marker-end="url(#eg)"/><line x1="${cx}" y1="${cy+R+14}" x2="${cx}" y2="${cy-R-16}" stroke="#555" marker-end="url(#eg)"/>`;
+ // Radius-Seilstücke auf dem Kreis (je 1 rad) abwechselnd eingefärbt
+ for(let k=0;k<6;k++){const s0=k,s1=Math.min(k+1,2*Math.PI);
+  g+=`<path d="M${cx+R*Math.cos(s0)} ${cy-R*Math.sin(s0)} A${R} ${R} 0 0 0 ${cx+R*Math.cos(s1)} ${cy-R*Math.sin(s1)}" fill="none" stroke="${k%2?'#ffe082':'#ffcc80'}" stroke-width="9" opacity=".55"/>`;
+  const m=k+0.5; if(k<6) g+=`<text x="${cx+(R+18)*Math.cos(m)}" y="${cy-(R+18)*Math.sin(m)+4}" font-size="10" text-anchor="middle" fill="#b26a00">${k+1}</text>`;}
+ if(a>0.5){g+= a>=359.5?`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2e7d32" stroke-width="5"/>`:`<path d="M${cx+R} ${cy} A${R} ${R} 0 ${a>180?1:0} 0 ${cx+R*Math.cos(ar)} ${cy-R*Math.sin(ar)}" fill="none" stroke="#2e7d32" stroke-width="5"/>`;
+  const rr=28; if(a<359.5) g+=`<path d="M${cx+rr} ${cy} A${rr} ${rr} 0 ${a>180?1:0} 0 ${cx+rr*Math.cos(ar)} ${cy-rr*Math.sin(ar)}" fill="none" stroke="#555"/>`;
+  g+=`<text x="${cx+40*Math.cos(ar/2)}" y="${cy-40*Math.sin(ar/2)+4}" font-size="13" text-anchor="middle">α</text>`;}
+ g+=`<line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#e65100" stroke-width="3"/><text x="${cx+R/2}" y="${cy+16}" font-size="12" text-anchor="middle" fill="#e65100" font-weight="bold">r = 1</text>`;
+ g+=`<line x1="${cx}" y1="${cy}" x2="${cx+R*Math.cos(ar)}" y2="${cy-R*Math.sin(ar)}" stroke="#e65100" stroke-width="2"/>`;
+ // abgewickelter Bogen
+ g+=`<text x="${x0}" y="40" font-size="13" font-weight="bold" fill="#333">Bogen abgewickelt – gemessen in Radien</text>`;
+ g+=`<line x1="${x0}" y1="${yl}" x2="${x0+2*Math.PI*S+20}" y2="${yl}" stroke="#555" marker-end="url(#eg)"/>`;
+ for(let k=0;k<6;k++) g+=`<rect x="${x0+k*S}" y="${yl-26}" width="${S}" height="12" fill="${k%2?'#ffe082':'#ffcc80'}" opacity=".8"/><text x="${x0+k*S+S/2}" y="${yl-30}" font-size="10" text-anchor="middle" fill="#b26a00">${k+1}. Radius</text>`;
+ g+=`<rect x="${x0+6*S}" y="${yl-26}" width="${(2*Math.PI-6)*S}" height="12" fill="#ffcc80" opacity=".8"/>`;
+ g+=`<rect x="${x0}" y="${yl-8}" width="${ar*S}" height="16" fill="#2e7d32" rx="3"/>`;
+ for(let k=0;k<=6;k++) g+=`<line x1="${x0+k*S}" y1="${yl+10}" x2="${x0+k*S}" y2="${yl+18}" stroke="#555"/><text x="${x0+k*S}" y="${yl+31}" font-size="11" text-anchor="middle">${k}</text>`;
+ [[Math.PI/2,"π/2","90°"],[Math.PI,"π","180°"],[1.5*Math.PI,"3π/2","270°"],[2*Math.PI,"2π","360°"]].forEach(([v,l,d])=>{const x=x0+v*S;
+  g+=`<line x1="${x}" y1="${yl+36}" x2="${x}" y2="${yl+46}" stroke="#1565c0" stroke-width="2"/><text x="${x}" y="${yl+60}" font-size="13" text-anchor="middle" fill="#1565c0" font-weight="bold">${l}</text><text x="${x}" y="${yl+75}" font-size="11" text-anchor="middle" fill="#1565c0">${d}</text>`;});
+ g+=`<text x="${x0}" y="${yl+31}" font-size="11" text-anchor="end" fill="#555" dx="-6">rad</text>`;
+ g+=`<text x="${x0+ar*S}" y="${yl+100}" font-size="13" text-anchor="${ar*S>380?'end':'middle'}" fill="#2e7d32" font-weight="bold">${de(ar,3)} rad</text>`;
+ svg.innerHTML=g;
+ $("#berech").innerHTML=`<div>Gradmaß<br><b>α = ${de(a,1)}°</b></div>
+  <div style="background:var(--gruen-hell)">Bogenmaß<br><b>α = ${de(a,1)}° · π / 180° = ${de(ar,3)} rad</b></div>
+  <div style="background:#fff3c4">Der grüne Bogen ist<br><b>${de(ar,2)}-mal so lang wie der Radius</b></div>
+  <div>Anteil der Umdrehung<br><b>${de(a/360*100,1)} % von 2π</b></div>`;
+}
+
+/* ---------- 3) Kreisfrequenz ---------- */
+let OM=null;
+function omegaExplorer(ziel){
+ if(OM&&OM.raf)cancelAnimationFrame(OM.raf);
+ OM={f:1,t:0,lauf:false,raf:null,last:null,ende:null};
+ document.getElementById(ziel).innerHTML=`
+ <div class="zwei"><svg id="omsvg" class="szene" viewBox="0 0 320 300" aria-label="Kreisfrequenz"></svg>
+ <div>
+  <div class="regler"><label><b>Frequenz f (Zeitlupe)</b> <input type="range" min="0.25" max="3" step="0.25" value="1" oninput="OM.f=+this.value;$('#omf').textContent=de(OM.f,2)+' Hz';omReset()"> <span id="omf">1 Hz</span></label></div>
+  <div class="regler"><button class="btn" onclick="omStart(1)">▶ 1 Sekunde laufen lassen</button><button class="btn zweit" onclick="omStart(null)" id="omdauer">▶ Dauerlauf</button><button class="btn zweit" onclick="omReset()">↺ Zurück</button></div>
+  <div id="omanz" class="anzeige" style="grid-template-columns:1fr 1fr"></div>
+  <div id="ommerke"></div>
+ </div></div>`;
+ omZeichne();
+}
+function omReset(){if(OM.raf)cancelAnimationFrame(OM.raf);OM.raf=null;OM.lauf=false;OM.t=0;OM.ende=null;const b=$("#omdauer");if(b)b.textContent="▶ Dauerlauf";omZeichne();}
+function omStart(dauer){
+ if(OM.lauf&&dauer===null){OM.lauf=false;cancelAnimationFrame(OM.raf);OM.raf=null;$("#omdauer").textContent="▶ Dauerlauf";return;}
+ if(dauer!==null){OM.t=0;OM.ende=dauer;} else {OM.ende=null;$("#omdauer").textContent="⏸ Pause";}
+ OM.lauf=true;OM.last=null;OM.raf=requestAnimationFrame(omTick);
+}
+function omTick(ts){
+ if(!OM.lauf)return;
+ if(OM.last!==null)OM.t+=(ts-OM.last)/1000; OM.last=ts;
+ if(OM.ende!==null&&OM.t>=OM.ende){OM.t=OM.ende;OM.lauf=false;omZeichne();return;}
+ omZeichne(); OM.raf=requestAnimationFrame(omTick);
+}
+function omZeichne(){
+ const svg=$("#omsvg"); if(!svg)return;
+ const cx=160,cy=150,R=110,n=OM.f*OM.t,w=2*Math.PI*OM.f,ang=n*2*Math.PI,a=(n%1)*360;
+ let g=PFEIL+`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#ccc"/>`;
+ g+=`<line x1="${cx-R-10}" y1="${cy}" x2="${cx+R+14}" y2="${cy}" stroke="#555" marker-end="url(#eg)"/><line x1="${cx}" y1="${cy+R+10}" x2="${cx}" y2="${cy-R-14}" stroke="#555" marker-end="url(#eg)"/>`;
+ const voll=Math.floor(n+1e-9);
+ for(let k=0;k<Math.min(voll,8);k++) g+=`<circle cx="${cx}" cy="${cy}" r="${R-14-k*7}" fill="none" stroke="#2e7d32" stroke-width="4" opacity=".55"/>`;
+ if(a>0.5){const rr=R-14-Math.min(voll,8)*7;g+=`<path d="M${cx+rr} ${cy} A${rr} ${rr} 0 ${a>180?1:0} 0 ${cx+rr*Math.cos(a*RAD)} ${cy-rr*Math.sin(a*RAD)}" fill="none" stroke="#2e7d32" stroke-width="4"/>`;}
+ g+=`<line x1="${cx}" y1="${cy}" x2="${cx+R*Math.cos(a*RAD)}" y2="${cy-R*Math.sin(a*RAD)}" stroke="#1565c0" stroke-width="3.5" marker-end="url(#ep)"/>`;
+ g+=`<text x="10" y="22" font-size="14" font-weight="bold">t = ${de(OM.t,2)} s</text><text x="310" y="22" font-size="14" font-weight="bold" text-anchor="end" fill="#2e7d32">${voll} volle Umdrehung${voll===1?'':'en'}</text>`;
+ svg.innerHTML=g;
+ $("#omanz").innerHTML=`<div>Umdrehungen<br><b>n = f · t = ${de(n,2)}</b></div><div>Winkel in Grad<br><b>${de(n*360,0)}°</b></div>
+  <div style="background:var(--gruen-hell)">Winkel im Bogenmaß<br><b>${de(ang,2)} rad</b></div><div style="background:var(--blau-hell)">ω = Winkel / Zeit<br><b>${OM.t>0.05?de(ang/OM.t,2):"–"} 1/s</b></div>`;
+ $("#ommerke").innerHTML= (OM.ende===1&&OM.t>=1)?`<div class="feedback ok">Nach genau <b>1 Sekunde</b>: ${de(OM.f,2)} Umdrehungen · ${de(OM.f,2)} · 2π = <b>${de(w,2)} rad</b> → ω = 2 · π · f = <b>${de(w,2)} 1/s</b><br>Bei 50 Hz wären es 50 Umdrehungen pro Sekunde → ω = 314,16 1/s.</div>`
+  :`<div class="merke">ω = 2 · π · f = 2 · π · ${de(OM.f,2)} Hz = <b>${de(w,3)} 1/s</b> – das ist immer gleich, egal wie lange der Zeiger läuft.</div>`;
+}
+
+/* ---------- 4) Wellenlänge ---------- */
+let WE=null;
+function wellenExplorer(ziel){
+ if(WE&&WE.raf)cancelAnimationFrame(WE.raf);
+ WE={f:0.6,c:160,t:0,lauf:false,raf:null,last:null};
+ document.getElementById(ziel).innerHTML=`
+ <svg id="wesvg" class="szene" viewBox="0 0 780 240" aria-label="Wellenausbreitung"></svg>
+ <div class="regler"><button class="btn" id="weplay" onclick="weStart()">▶ Welle starten</button><button class="btn zweit" onclick="weReset()">↺ Neu</button>
+  <label><b>Frequenz f</b> <input type="range" min="0.3" max="1.6" step="0.1" value="0.6" oninput="WE.f=+this.value;weZeichne()"></label>
+  <span class="klein">Zeitlupe: Die Welle ist hier stark verlangsamt, die Geschwindigkeit c bleibt immer gleich.</span></div>
+ <div id="weanz" class="anzeige"></div>
+ <h3>Rechner: Wellenlänge und Antennenlänge</h3>
+ <div class="regler"><label>f = <input type="text" id="wrf" inputmode="decimal" value="100" style="width:90px" oninput="weRechner()"></label>
+  <select id="wre" onchange="weRechner()"><option value="1">Hz</option><option value="1e3">kHz</option><option value="1e6" selected>MHz</option><option value="1e9">GHz</option></select></div>
+ <div id="wrerg" class="anzeige"></div>`;
+ weZeichne(); weRechner();
+}
+function laenge(m){if(m>=1000)return de(m/1000,2)+" km"; if(m>=1)return de(m,3)+" m"; if(m>=0.01)return de(m*100,2)+" cm"; return de(m*1000,2)+" mm";}
+function weRechner(){
+ const f=zahl($("#wrf").value)*+$("#wre").value; if(!(f>0)){$("#wrerg").innerHTML="";return;}
+ const l=3e8/f;
+ $("#wrerg").innerHTML=`<div>Wellenlänge<br><b>λ = ${laenge(l)}</b></div><div>λ/2-Dipol (ohne Verkürzung)<br><b>${laenge(l/2)}</b></div><div>λ/4-Stab<br><b>${laenge(l/4)}</b></div><div>Periodendauer<br><b>T = ${1/f>=1e-3?de(1/f*1000,4)+" ms":de(1/f*1e9,4)+" ns"}</b></div>`;
+}
+function weStart(){WE.lauf=!WE.lauf;$("#weplay").textContent=WE.lauf?"⏸ Pause":"▶ Weiter";if(WE.lauf){WE.last=null;WE.raf=requestAnimationFrame(weTick);}else{cancelAnimationFrame(WE.raf);WE.raf=null;}}
+function weReset(){if(WE.raf)cancelAnimationFrame(WE.raf);WE.raf=null;WE.lauf=false;WE.t=0;$("#weplay").textContent="▶ Welle starten";weZeichne();}
+function weTick(ts){if(!WE.lauf)return;if(WE.last!==null)WE.t+=(ts-WE.last)/1000;WE.last=ts;if(WE.t>60)WE.t=0;weZeichne();WE.raf=requestAnimationFrame(weTick);}
+function weZeichne(){
+ const svg=$("#wesvg"); if(!svg)return;
+ const xa=60,xe=760,y0=120,A=55,lam=WE.c/WE.f,front=Math.min(xe,xa+WE.c*WE.t),T=1/WE.f;
+ let g=PFEIL;
+ // Antenne (Stab mit Speisepunkt)
+ g+=`<line x1="30" y1="${y0-60}" x2="30" y2="${y0+60}" stroke="#333" stroke-width="5"/><circle cx="30" cy="${y0}" r="6" fill="#fff" stroke="#333" stroke-width="2"/><text x="30" y="${y0+82}" font-size="11" text-anchor="middle">Antenne</text>`;
+ g+=`<line x1="${xa}" y1="${y0}" x2="${xe+10}" y2="${y0}" stroke="#bbb"/>`;
+ let p="";for(let x=xa;x<=front;x+=2){const ph=WE.f*WE.t-(x-xa)/lam;p+=(x===xa?"M":"L")+x+" "+(y0-A*Math.sin(2*Math.PI*ph)).toFixed(1);}
+ if(front>xa+1) g+=`<path d="${p}" fill="none" stroke="#1565c0" stroke-width="3"/>`;
+ // Wellenberge suchen: ph = 1/4 + k
+ const berge=[];for(let k=-200;k<200;k++){const d=lam*(WE.f*WE.t-0.25-k);const x=xa+d;if(x>=xa&&x<=front)berge.push(x);}
+ berge.sort((a,b)=>a-b);
+ if(berge.length>=2){const x1=berge[0],x2=berge[1];
+  g+=`<line x1="${x1}" y1="${y0-A-4}" x2="${x1}" y2="${y0-A-32}" stroke="#2e7d32" stroke-dasharray="3 3"/><line x1="${x2}" y1="${y0-A-4}" x2="${x2}" y2="${y0-A-32}" stroke="#2e7d32" stroke-dasharray="3 3"/>`;
+  g+=`<line x1="${x1}" y1="${y0-A-26}" x2="${x2}" y2="${y0-A-26}" stroke="#2e7d32" stroke-width="2" marker-start="url(#ek)" marker-end="url(#ek)"/><text x="${(x1+x2)/2}" y="${y0-A-32}" font-size="16" font-weight="bold" fill="#2e7d32" text-anchor="middle">λ</text>`;}
+ if(front<xe&&WE.t>0) g+=`<line x1="${front}" y1="${y0-70}" x2="${front}" y2="${y0+70}" stroke="#C62828" stroke-dasharray="4 3"/><text x="${front}" y="${y0+86}" font-size="11" fill="#C62828" text-anchor="middle">Wellenfront</text>`;
+ // Uhr: Periodendauer
+ const anteil=(WE.t%T)/T;
+ g+=`<circle cx="740" cy="30" r="18" fill="#fff" stroke="#555"/><path d="M740 30 L740 12 A18 18 0 ${anteil>0.5?1:0} 1 ${740+18*Math.sin(anteil*2*Math.PI)} ${30-18*Math.cos(anteil*2*Math.PI)} Z" fill="#c8e6c9"/><text x="715" y="35" font-size="11" text-anchor="end">eine Periode T</text>`;
+ svg.innerHTML=g;
+ $("#weanz").innerHTML=`<div>Frequenz<br><b>f = ${de(WE.f,1)} Hz</b></div><div>Periodendauer<br><b>T = ${de(T,2)} s</b></div><div>Geschwindigkeit<br><b>c = ${WE.c} px/s</b></div><div style="background:var(--gruen-hell)">Wellenlänge<br><b>λ = c / f = ${de(lam,0)} px</b></div>`;
+}
+
+/* =========================================================
    OSZI-TRAINER (Zufallsschirmbilder)
    ========================================================= */
 let OT=null;
@@ -765,12 +1054,46 @@ const TRAINER = {
   const uss=zufall(4,80,2);return {text:`Sinusspannung mit U<sub>SS</sub> = ${de(uss,0)} V. Berechne den Effektivwert U.`,l:uss/2/Math.SQRT2,einheit:"V",loes:`û = ${de(uss,0)} V / 2 = ${de(uss/2,1)} V · U = ${de(uss/2,1)} V / 1,414 = ${de(uss/2/Math.SQRT2,2)} V`};
  }},
  augen:{titel:"Augenblickswerte",neu(){
-  const typ=wahl(["alpha","zeit","zeit","omega"]);
+  const typ=wahl(["alpha","zeit","zeit","winkel"]);
   if(typ==="alpha"){const u=zufall(5,40,1),a=wahl([15,30,45,60,75,120,135,150,200,225,240,300,330]);
-   return {text:`û = ${u} V. Berechne den Augenblickswert u bei α = ${a}°.`,l:u*Math.sin(a*RAD),einheit:"V",loes:`u = ${u} V · sin ${a}° = ${u} V · ${de(Math.sin(a*RAD),4)} = ${de(u*Math.sin(a*RAD),2)} V`};}
-  if(typ==="omega"){const f=wahl([16.7,50,60,100,400,1000]);return {text:`Berechne die Kreisfrequenz ω für f = ${de(f,1)} Hz.`,l:2*Math.PI*f,einheit:"1/s",loes:`ω = 2 · π · ${de(f,1)} Hz = ${de(2*Math.PI*f,2)} 1/s`};}
-  const f=wahl([50,100,200,250,400,500]),T=1000/f,t=zufall(0.05,0.95,0.05)*T,u=zufall(5,50,1),a=t/T*360;
-  return {text:`û = ${u} V, f = ${f} Hz. Berechne den Augenblickswert u nach t = ${de(t,3)} ms.`,l:u*Math.sin(a*RAD),einheit:"V",loes:`T = 1 / ${f} Hz = ${de(T,3)} ms · α = ${de(t,3)} ms / ${de(T,3)} ms · 360° = ${de(a,1)}°<br>u = ${u} V · sin ${de(a,1)}° = ${de(u*Math.sin(a*RAD),2)} V`};
+   return {text:`û = ${u} V. Berechne den Augenblickswert u bei α = ${a}°.`,l:u*Math.sin(a*RAD),einheit:"V",
+    hilfen:[`Formel: u = û · sin α`,`sin ${a}° = ${de(Math.sin(a*RAD),4)} ${a>180?'(negativ, weil α > 180°)':''}`],
+    loes:`u = ${u} V · sin ${a}° = ${u} V · ${de(Math.sin(a*RAD),4)} = ${de(u*Math.sin(a*RAD),2)} V`};}
+  const f=wahl([50,100,200,250,400,500,1000]),T=1000/f;
+  if(typ==="winkel"){const p=wahl([0.1,0.125,0.2,0.25,0.3,0.375,0.4,0.5,0.6,0.625,0.75,0.8,0.9]);const t=p*T;
+   return {text:`f = ${f} Hz. Welchen Winkel α in Grad hat der Zeiger nach t = ${de(t,4)} ms?`,l:p*360,einheit:"°",
+    hilfen:[`T = 1 / f = 1 / ${f} Hz = ${de(T,3)} ms`,`Anteil der Periode: t / T = ${de(t,4)} ms / ${de(T,3)} ms = ${de(p,3)}`],
+    loes:`T = ${de(T,3)} ms · α = ${de(t,4)} ms / ${de(T,3)} ms · 360° = ${de(p,3)} · 360° = ${de(p*360,1)}°`};}
+  const t=zufall(0.05,0.95,0.05)*T,u=zufall(5,50,1),a=t/T*360;
+  return {text:`û = ${u} V, f = ${f} Hz. Berechne den Augenblickswert u nach t = ${de(t,4)} ms.`,l:u*Math.sin(a*RAD),einheit:"V",
+   hilfen:[`Schritt 1: T = 1 / f = 1 / ${f} Hz = ${de(T,3)} ms`,`Schritt 2: α = t / T · 360° = ${de(t,4)} ms / ${de(T,3)} ms · 360° = ${de(a,1)}°`,`Schritt 3: u = û · sin α = ${u} V · sin ${de(a,1)}° – Taschenrechner auf DEG`],
+   loes:`T = 1 / ${f} Hz = ${de(T,3)} ms · α = ${de(t,4)} ms / ${de(T,3)} ms · 360° = ${de(a,1)}°<br>u = ${u} V · sin ${de(a,1)}° = ${de(u*Math.sin(a*RAD),2)} V`};
+ }},
+ bogen:{titel:"Grad- und Bogenmaß",neu(){
+  if(Math.random()<0.55){const a=wahl([10,20,36,40,72,80,100,110,150,200,240,250,300,315,330]);
+   return {text:`Rechne α = ${a}° ins Bogenmaß um.`,l:a*Math.PI/180,einheit:"rad",hilfen:[`Formel: α<sub>rad</sub> = α° · π / 180°`,`${a}° / 180° = ${de(a/180,4)} → mal π`],loes:`α = ${a}° · π / 180° = ${de(a*Math.PI/180,4)} rad`};}
+  const r=wahl([0.2,0.4,0.6,0.8,1.2,1.5,2,2.5,3,4,5,6]);
+  return {text:`Rechne α = ${de(r,2)} rad ins Gradmaß um.`,l:r*180/Math.PI,einheit:"°",hilfen:[`Formel: α° = α<sub>rad</sub> · 180° / π`,`180° / π = 57,296° → ${de(r,2)} · 57,296°`],loes:`α = ${de(r,2)} · 180° / π = ${de(r*180/Math.PI,2)}°`};
+ }},
+ omega:{titel:"Kreisfrequenz",neu(){
+  const typ=wahl(["fw","wf","ut"]);
+  if(typ==="fw"){const f=wahl([16.7,25,50,60,100,400,1000,2000]);return {text:`Berechne die Kreisfrequenz ω für f = ${de(f,1)} Hz.`,l:2*Math.PI*f,einheit:"1/s",hilfen:[`Formel: ω = 2 · π · f`],loes:`ω = 2 · π · ${de(f,1)} Hz = ${de(2*Math.PI*f,2)} 1/s`};}
+  if(typ==="wf"){const f=wahl([10,40,50,60,100,250,500,1000]),w=Math.round(2*Math.PI*f*100)/100;return {text:`Ein Signal hat ω = ${de(w,2)} 1/s. Berechne die Frequenz f.`,l:w/(2*Math.PI),einheit:"Hz",hilfen:[`Formel umstellen: f = ω / (2 · π)`,`2 · π = 6,2832`],loes:`f = ${de(w,2)} 1/s / 6,2832 = ${de(w/(2*Math.PI),2)} Hz`};}
+  const f=wahl([50,100,200,500]),u=zufall(5,30,1),t=zufall(0.05,0.9,0.05)*1000/f,wt=2*Math.PI*f*t/1000;
+  return {text:`û = ${u} V, f = ${f} Hz. Berechne u nach t = ${de(t,4)} ms mit u = û · sin(ω · t).`,l:u*Math.sin(wt),einheit:"V",
+   hilfen:[`ω = 2 · π · ${f} Hz = ${de(2*Math.PI*f,2)} 1/s`,`ω · t = ${de(2*Math.PI*f,2)} 1/s · ${de(t/1000,6)} s = ${de(wt,4)} rad`,`Taschenrechner auf RAD: sin(${de(wt,4)}) = ${de(Math.sin(wt),4)}`],
+   loes:`ω = ${de(2*Math.PI*f,2)} 1/s · ω · t = ${de(wt,4)} rad · u = ${u} V · sin(${de(wt,4)} rad) = ${de(u*Math.sin(wt),2)} V`};
+ }},
+ welle:{titel:"Wellenlänge",neu(){
+  const bsp=wahl([["Hz",50,"km",1e-3,"Stromnetz"],["kHz",153,"m",1,"Langwellensender"],["MHz",88.5,"m",1,"UKW-Sender"],["MHz",106,"m",1,"UKW-Sender"],["MHz",474,"cm",100,"DVB-T2-Sender"],["MHz",698,"cm",100,"DVB-T2-Sender"],["MHz",868,"cm",100,"Funk-Rauchmelder"],["GHz",2.4,"cm",100,"WLAN-Router"],["GHz",5.5,"cm",100,"WLAN-Router"],["GHz",10.7,"cm",100,"Satellit"],["GHz",12.5,"cm",100,"Satellit"]]);
+  const fak={Hz:1,kHz:1e3,MHz:1e6,GHz:1e9}[bsp[0]],f=bsp[1]*fak,lam=3e8/f;
+  if(Math.random()<0.65) return {text:`Ein ${bsp[4]} arbeitet mit f = ${de(bsp[1],2)} ${bsp[0]}. Berechne die Wellenlänge λ in ${bsp[2]}.`,l:lam*bsp[3],einheit:bsp[2],
+    hilfen:[`Formel: λ = c / f mit c = 3 · 10<sup>8</sup> m/s`,`f in Hz: ${de(bsp[1],2)} ${bsp[0]} = ${f.toExponential(3).replace('.',',').replace('e+',' · 10^')} Hz`,`λ = ${de(lam,4)} m → in ${bsp[2]} umrechnen`],
+    loes:`λ = 3 · 10<sup>8</sup> m/s / ${f.toExponential(3).replace('.',',').replace('e+',' · 10^')} Hz = ${de(lam,4)} m = ${de(lam*bsp[3],2)} ${bsp[2]}`};
+  const f2=wahl([100e6,150e6,200e6,300e6,400e6,600e6,750e6]),l2=3e8/f2;
+  return {text:`Wie lang ist ein λ/2-Dipol für f = ${de(f2/1e6,0)} MHz in cm (ohne Verkürzungsfaktor)?`,l:l2/2*100,einheit:"cm",
+   hilfen:[`Zuerst λ = c / f = 3 · 10<sup>8</sup> m/s / ${de(f2/1e6,0)} · 10<sup>6</sup> Hz`,`λ = ${de(l2,3)} m → davon die Hälfte`],
+   loes:`λ = 3 · 10<sup>8</sup> / ${de(f2/1e6,0)} · 10<sup>6</sup> = ${de(l2,3)} m · λ/2 = ${de(l2/2,3)} m = ${de(l2/2*100,1)} cm`};
  }}
 };
 let TR=null;
@@ -781,9 +1104,14 @@ function rechenTrainer(id,ziel){
   <p class="klein">Immer neue Zahlen. Rechne auf Papier: Formel – Einsetzen – Ergebnis mit Einheit. Toleranz 1 %.</p>
   <div class="frage">${TR.text}</div>
   <input type="text" inputmode="decimal" autocomplete="off" id="treing" placeholder="Ergebnis"> ${TR.einheit}
-  <p><button class="btn" onclick="trainerPruefen()">Prüfen</button> <button class="btn zweit" onclick="rechenTrainer('${id}','${ziel}')">Neue Aufgabe ↻</button></p>
+  <div id="thilfe"></div>
+  <p><button class="btn" onclick="trainerPruefen()">Prüfen</button> ${TR.hilfen?`<button class="btn zweit" id="hbtn" onclick="trainerHilfe()">💡 Hilfe 1 von ${TR.hilfen.length}</button>`:''} <button class="btn zweit" onclick="rechenTrainer('${id}','${ziel}')">Neue Aufgabe ↻</button></p>
   <div id="tfb"></div>
   <p class="klein">Richtig: ${st.r} von ${st.n} · Serie: ${st.serie} ${st.serie>=5?'🏅':''}</p>`;
+}
+function trainerHilfe(){
+ TR.h=(TR.h||0)+1; $("#thilfe").innerHTML=TR.hilfen.slice(0,TR.h).map((x,i)=>`<div class="hinweis" style="margin:6px 0">💡 ${x}</div>`).join("");
+ const b=$("#hbtn"); if(TR.h>=TR.hilfen.length)b.style.display="none"; else b.textContent=`💡 Hilfe ${TR.h+1} von ${TR.hilfen.length}`;
 }
 function trainerPruefen(){
  if(TR.geprueft)return; const v=zahl($("#treing").value); if(isNaN(v))return;
@@ -886,9 +1214,9 @@ function quizEnde(){
   ${koordTabelle()}
   ${falsch.length?`<div class="merke"><b>Das wiederholst du noch einmal:</b><ul>${falsch.map(x=>`<li>${x.f}</li>`).join("")}</ul></div>`:''}
   ${(()=>{const n=naechste(Q.speicherId);
-    if(pz>=80&&n) return `<div class="feedback ok">🔓 <b>Freigeschaltet:</b> ${n.titel}</div><p><button class="btn gruen" onclick="zeige('${n.id}')">Weiter zu: ${n.titel} →</button></p>`;
+    if(pz>=80&&n) return `<p><button class="btn gruen" onclick="zeige('${n.id}')">Weiter zu: ${n.titel} →</button></p>`;
     if(pz>=80&&Q.speicherId==="test") return `<div class="feedback ok">🎉 <b>Thema Wechselspannung abgeschlossen!</b> Zeig dein Ergebnis deiner Lehrkraft.</div>`;
-    if(pz<80&&n) return `<div class="hinweis">Für die nächste Station brauchst du mindestens 80 %. Wiederhole die Karteikarten zu den falschen Fragen und versuch es noch einmal.</div>`;
+    if(pz<80&&n) return `<div class="hinweis">Unter 80 %: Wiederhole die Erklärung und die Karteikarten zu den falschen Fragen und versuch das Quiz noch einmal.</div>`;
     return "";})()}
   <button class="btn ${pz>=80?'zweit':''}" onclick="quizStart(Q.name,Q.fragen,Q.ziel,Q.speicherId)">Quiz wiederholen</button>
   <button class="btn zweit" onclick="zeige('ws')">Zum Lernpfad</button>`;
@@ -903,7 +1231,8 @@ function koordTabelle(){
 function seiteTest(){
  const pool=[].concat(...Object.values(QUIZ));
  const auswahl=[];
- ["s1","s2","s3","s4","s5"].forEach(s=>auswahl.push(...mischen(QUIZ[s]).slice(0,s==="s1"?1:(s==="s3"||s==="s4"?3:2))));
+ const anz={s1:1,s2:1,s3:2,s4:2,s5:2,s6:1,s7:1,s8:1};
+ Object.keys(anz).forEach(s=>auswahl.push(...mischen(QUIZ[s]).slice(0,anz[s])));
  const rest=mischen(pool.filter(f=>!auswahl.includes(f))).slice(0,12-auswahl.length);
  $("#app").innerHTML=`<div class="karte"><button class="btn zweit klein" onclick="zeige('ws')">← Lernpfad Wechselspannung</button>
   <h2 style="margin-top:12px">🏁 Abschlusstest Wechselspannung</h2>
@@ -916,7 +1245,7 @@ function seiteTest(){
 function seiteInfo(){
  $("#app").innerHTML=`<div class="karte"><h2>So lernst du mit Lernfit SG</h2>
   <ol>
-   <li><b>Lernpfad:</b> Die Stationen werden nacheinander frei. Bestehe das Quiz einer Station mit mindestens 80 %, dann öffnet sich die nächste. Oszi-Trainer und Zeiger-Labor kannst du jederzeit oben in der Leiste öffnen.</li>
+   <li><b>Lernpfad:</b> Alle Stationen sind offen. Arbeite zuerst dort, wo du dich unsicher fühlst. Eine Station ist geschafft, wenn du ihr Quiz mit mindestens 80 % bestehst. Oszi-Trainer und Zeiger-Labor kannst du jederzeit oben in der Leiste öffnen.</li>
    <li><b>Erklärung:</b> Lies die Station mit dem Musterbeispiel. Rechne das Beispiel selbst nach.</li>
    <li><b>Karteikarten:</b> Frage lesen, Antwort laut sagen, Karte umdrehen. „Gewusst“ schiebt die Karte ein Fach weiter, „Nochmal“ legt sie zurück in Fach 1.</li>
    <li><b>Quiz:</b> Auswahl-, Rechen- und Zuordnungsaufgaben in zufälliger Reihenfolge. Am Ende siehst du, ob du beim Nennen (IA1), Erklären (IA2), Berechnen (IA3) oder Auswerten (IB2) noch Lücken hast.</li>
